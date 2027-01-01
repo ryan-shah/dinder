@@ -1,0 +1,31 @@
+name: dinder
+description: "Swipe restaurants with someone and find where you both want to eat."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Bowlby One
+      fonts:
+        - asset: assets/fonts/BowlbyOne-Regular.ttf
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree-Variable.ttf
+  assets:
+    - assets/fonts/BowlbyOne-OFL.txt
+    - assets/fonts/Figtree-OFL.txt

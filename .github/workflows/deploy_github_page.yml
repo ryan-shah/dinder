@@ -1,0 +1,30 @@
+name: Flutter Web Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Full history: tool/ci_version.sh counts commits.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Compute version
+        id: version
+        run: bash tool/ci_version.sh
+      # Keep in step with the local version in CLAUDE.md.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.4
+          cache: true
+      - run: flutter pub get
+      - run: flutter build web --release --base-href /dinder/ --dart-define=APP_VERSION=${{ steps.version.outputs.name }}
+      - run: bash tool/publish_pages.sh site
