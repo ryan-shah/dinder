@@ -14,16 +14,16 @@
   - **Table for two:** plum, celadon, apricot; Young Serif + Instrument Sans; full-width photo.
 
 ## In progress
-- `dn-a5b.2`: waiting for the owner to pick a direction or a mix.
+- Nothing mid-change.
 
 ## Next steps
-1. Get the owner's pick. Record it with reasons in `DESIGN.md` and close `dn-a5b.2`.
-2. Then the full screen set, light and dark, on the same canvas: `dn-a5b.3`, `dn-a5b.4`, `dn-a5b.5`,
-   `dn-a5b.6`; tokens `dn-a5b.7`; sign-off `dn-a5b.8`.
+1. Claim `dn-a5b.3` (start, host setup, connect). Build it in the Two plates direction on the same
+   canvas, light and dark, matching the existing `Plates*` artboards. Keep the other two directions.
+2. Then `dn-a5b.4`, `dn-a5b.5`, `dn-a5b.6`; tokens `dn-a5b.7`; sign-off `dn-a5b.8`.
 
 ## Known issues & gotchas
 - Cards must work with poor or missing photos, and must show Google Maps and photo-author credit.
 - No feature code before `dn-a5b.8` closes.
 
 ## Decisions made this phase
-- None yet.
+- Visual direction is Two plates (`dn-a5b.2`). Reasons are in the `DESIGN.md` decisions table.

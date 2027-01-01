@@ -30,6 +30,7 @@ they both want to eat. Targets: web and Android first, iOS later.
 | Restaurant data | Google Places API (New) | Yelp plans with photos start at $299/mo (checked 2027-01-01) |
 | Deck source | Host's settings only | Simplest version that works; host/guest overlap is a later feature |
 | Local database | None | Sessions are short-lived and live in Firestore |
+| Visual direction | Two plates: cobalt `#1F35C7`, yellow `#FFD84D`, tomato `#F0452B`, navy ink `#0E1650`; Bowlby One + Figtree; photo on a round plate; playful, direct voice | Overlapping plates explain the app at a glance and suit an icon; the round crop evens out mixed-quality photos. Trade-off: less of each photo shows |
 | First audience | Friends, by web link and APK | Store release is Phase 6 |
 
 ## Constraints
@@ -127,3 +128,6 @@ Scope to be set when it starts.
 
 2027-01-01: Original idea was a deck from the overlap of host and guest preferences. v1 uses the
 host's settings only; the overlap moves to Phase 6. Owner decision.
+
+2027-01-01: Owner picked the "Two plates" visual direction over "Guest check" and "Table for two"
+(`dn-a5b.2`). Colors are starting values; final tokens come from `dn-a5b.7`.
