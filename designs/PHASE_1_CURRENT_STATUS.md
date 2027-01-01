@@ -16,15 +16,16 @@
   connect" (18 artboards). Not yet reviewed by the owner.
 - `dn-a5b.4`: swipe and match screens, light and dark, on the canvas page "Swipe and match"
   (24 artboards). Optional name fields added to host setup and guest join. Not yet reviewed.
+- `dn-a5b.5`: finish screens, light and dark, on the canvas page "Finish" (12 artboards). The whole
+  flow now links up in Play, from Home to directions. Not yet reviewed by the owner.
 
 ## In progress
 - Nothing mid-change.
 
 ## Next steps
-1. Apply any owner feedback on the two screen pages.
-2. Claim `dn-a5b.5` (finish screens). Add a canvas page for it, light and dark. Link the "Done"
-   buttons and "See all 3 matches" to it. Then `dn-a5b.6`.
-3. Tokens `dn-a5b.7`; sign-off `dn-a5b.8`.
+1. Apply any owner feedback on the finish screens.
+2. Claim `dn-a5b.6`: one wide web layout and an app icon concept, on a new canvas page.
+3. Tokens and saved screens `dn-a5b.7`; sign-off `dn-a5b.8`.
 
 ## Known issues & gotchas
 - Cards must work with poor or missing photos, and must show Google Maps and photo-author credit.
@@ -42,3 +43,7 @@
 - Offline, people can keep swiping loaded cards; swipes are sent on reconnect.
 - No results: only the host can change settings. The guest waits or leaves.
 - Expanded details leave out reviews, which may not be saved and could raise the Places cost tier.
+- "Done" opens the match list. While places are left, "Back to swiping" returns to the deck, so
+  `finishedAt` must be cleared when someone goes back.
+- Directions open Google Maps. The app has no map or "pick the winner" step in v1.
+- Overlapping plates always mean a match; waiting and no-match screens keep them apart.
