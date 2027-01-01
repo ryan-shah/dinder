@@ -1,0 +1,129 @@
+# Dinder: Design Document
+
+> **This document is authoritative.** If implementation deviates from it, add a dated note to the
+> deviation log. Tasks live in beads (`bd`), not here. Current status lives in
+> `designs/PHASE_X_CURRENT_STATUS.md`; completed phases produce `designs/PHASE_X_HANDOFF.md`.
+
+**Product in one line:** two people swipe the same deck of nearby restaurants and find out where
+they both want to eat. Targets: web and Android first, iOS later.
+
+## User flow
+
+1. **Host or join.** The host creates a session and shares a code, link or QR. The guest joins.
+2. **Preferences (host only in v1).** Location (GPS or typed), radius, and optional cuisine, price
+   and open-now filters.
+3. **Swipe.** Both people get the same restaurants. Right is like, left is nope, and buttons do the
+   same. Tapping a card shows more photos and details.
+4. **Match.** When both like a place, both see "You matched!" and can keep swiping or view matches.
+5. **Done.** Either person can finish at any time or reach the end of the deck, then sees all
+   matches. The list keeps updating while the other person is still swiping.
+
+**Not in v1:** guest preferences, groups of three or more, accounts, chat, reservations.
+
+## Decisions
+
+| Concern | Choice | Why |
+|---|---|---|
+| Framework | Flutter (web, Android, iOS) | Same as DejaPoo |
+| State / routing | Riverpod, go_router | Same as DejaPoo |
+| Backend | Firebase: Firestore, anonymous auth, Cloud Functions (TypeScript) | Live sync, keeps the Google key off clients, doesn't pause when idle |
+| Restaurant data | Google Places API (New) | Yelp plans with photos start at $299/mo (checked 2027-01-01) |
+| Deck source | Host's settings only | Simplest version that works; host/guest overlap is a later feature |
+| Local database | None | Sessions are short-lived and live in Firestore |
+| First audience | Friends, by web link and APK | Store release is Phase 6 |
+
+## Constraints
+
+Prices and policies were checked on 2027-01-01. Re-check them in Phase 2.
+
+- **No food-photo filter.** Google's place photos mix food, interiors and storefronts. Cards must
+  look good with any photo, and with none.
+- **Photos are the main cost.** 1,000 free per month, then $7 per 1,000. A 20-card deck for two
+  people uses 40 photos at one per card (about 25 free sessions a month), or 120 at three (about 8).
+  Load one photo per card and fetch more only on tap.
+- **Search** at the tier with rating, price and hours: 1,000 free per month, then $35 per 1,000.
+- **Storage.** Place IDs may be stored indefinitely. Names and reviews may not be copied and saved.
+  Firestore stores place IDs only; details are fetched fresh.
+- **Attribution.** Show Google Maps credit with place content, credit photo authors, and give access
+  to the source photo on Google Maps. Every mockup and screen must include these.
+- **The repo is public.** No API keys, service accounts or personal data in code, docs or issues.
+  The Firebase web config is public by design; security rules do the protecting.
+
+## Data model (planned)
+
+```
+sessions/{id}          code, hostUid, guestUid?, filters, placeIds[], status, expiresAt
+  members/{uid}        finishedAt?
+  swipes/{uid_placeId} uid, placeId, liked
+  matches/{placeId}    createdAt
+```
+
+**Functions**
+- `createSession`, `joinSession`: joining enforces the two-person limit
+- `buildDeck`: searches Places and saves the ordered place IDs
+- `getCards`: fetches fresh details by ID, for the guest or a resumed session
+- `getPhoto`: returns an image URL without exposing the API key
+- swipe trigger: writes a match when both people like a place
+
+**Rules:** only members can read a session, nobody can read their partner's swipes, and only
+functions write matches.
+
+**Invite links** use hash URLs (`/#/join/CODE`) because GitHub Pages can't serve deep paths.
+
+## Phases
+
+### Phase 0: Reset and product spec
+New public repo with no old history, beads, workflow docs, this document.
+**Exit:** a fresh clone has no old commits or keys, and `bd ready` shows the design work.
+
+### Phase 1: UI design
+**1a. Direction:** three distinct looks, each on Home, Swipe card and Match popup. None copies
+Tinder's flame or pink gradient. Use invented restaurants and placeholder images.
+**1b. Full set** in the chosen direction, light and dark, phone size plus one wide web layout:
+
+| Step | Screens and states |
+|---|---|
+| Start | Home (Host / Join) |
+| Host setup | Location, radius, cuisine, price, open now; permission denied |
+| Connect | Host lobby with code, link and QR; guest code entry; bad, expired or full session |
+| Swipe | Card, expanded details, like/nope feedback, undo, progress, Done; loading, no results, offline |
+| Match | Popup: keep swiping or view matches |
+| Finish | Waiting for partner, match list, no matches, directions link |
+
+**Exit:** the owner approves the flow, and `designs/ui/` holds the screens plus a token sheet
+(color, type, spacing, radii, motion) that maps to Flutter's `ColorScheme`.
+**No feature code starts before this sign-off.**
+
+### Phase 2: Scaffold and data check
+`flutter create`; `lib/{data,domain,features,ui}`; theme from the approved tokens; go_router shell;
+workflows ported from DejaPoo's latest `origin/main`; Firebase project with a budget alert and API
+quota caps. A throwaway script samples about 20 real restaurants to check photo quality, missing
+fields, cost per session and storage terms.
+**Exit:** themed shell runs on web and Android, CI and PR previews are green, and the Places
+findings are recorded here.
+
+### Phase 3: Swipe flow on fake data
+`SessionRepository` and `RestaurantRepository` interfaces in `domain/`, with in-memory fakes and a
+simulated partner. Every approved screen built. Previews use `DEMO_MODE=true` and never call Google.
+**Exit:** the whole flow is playable in a web preview, with widget tests for swipe, undo, match,
+Done and no-match.
+
+### Phase 4: Live backend
+Functions, security rules and live sync, with emulator tests for rules, a third person joining, both
+liking at the same moment, and duplicate swipes.
+**Exit:** two real phones complete a session, the API key never appears in client traffic, and usage
+matches the cost estimate.
+
+### Phase 5: Polish and friends release
+Reconnect and resume, session expiry, App Check, accessibility pass, icon and splash, signed APK.
+iPhone users get the web app, because iOS builds need a Mac.
+**Exit:** friends can use it from a web link or APK.
+
+### Phase 6: Store release and extras
+Name and trademark check, store listings, privacy policy, host/guest preference overlap, groups.
+Scope to be set when it starts.
+
+## Deviation log
+
+2027-01-01: Original idea was a deck from the overlap of host and guest preferences. v1 uses the
+host's settings only; the overlap moves to Phase 6. Owner decision.

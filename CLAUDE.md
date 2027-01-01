@@ -53,18 +53,59 @@ bd close <id>         # Complete work
 
 ## Build & Test
 
-_Add your build and test commands here_
+There is no app code yet. Phase 2 adds the real commands here. Rules carried over from DejaPoo:
 
-```bash
-# Example:
-# npm install
-# npm test
-```
+- Always run `flutter test --timeout 30s`. It does not bound `testWidgets`.
+- Never use `flutter test --platform chrome`; it hangs on this Windows machine.
+- A test run stalled for minutes is stuck. Stop the processes you started; don't wait.
+- Send long runs to a log file and poll it, rather than piping through `tail` or `head`.
 
-## Architecture Overview
+## Architecture & Design
 
-_Add a brief overview of your project architecture_
+**`designs/DESIGN.md` is the authoritative design document**: scope, decisions, constraints, data
+model, and phases with exit criteria. Read it before starting work, and record any deviation in its
+dated log.
 
-## Conventions & Patterns
+Current status lives in `designs/PHASE_X_CURRENT_STATUS.md` (one per active phase). Completed phases
+have a `designs/PHASE_X_HANDOFF.md`. Templates for both are in `designs/templates/`.
 
-_Add your project-specific conventions here_
+Sister project `../DejaPoo` is the reference for structure and workflows. Read its latest
+`origin/main`, because the local checkout is often behind. Don't modify it from here.
+
+## Agent Workflow: Phases, Status & Handoff
+
+Each phase is a beads epic. These rules let any session end abruptly without losing work, and let a
+fresh agent resume with no conversation context.
+
+### Session start
+
+1. Read `designs/DESIGN.md` and the current `designs/PHASE_X_CURRENT_STATUS.md`
+2. `git pull --rebase`
+3. `bd ready`, then `bd show <id>` and `bd update <id> --claim`
+
+### During work
+
+- **Beads is the sole task tracker.** Status and handoff docs are context. Reference bd ids in them,
+  never checkbox lists.
+- **Expand epics at phase start** into child issues (`bd create --parent <epic-id>`).
+- **Commit and push after every completed issue.**
+- **Update the status doc** when finishing an issue, making a design decision, or before a long or
+  risky operation. It is a snapshot: under about 100 lines, overwriting stale content. "Next steps"
+  must be executable with no other context.
+- **When context runs low, stop starting new work.** Update the status doc, commit, push.
+- **Record gotchas with `bd remember`.**
+
+### Phase completion
+
+1. Verify every exit criterion in `designs/DESIGN.md` with evidence
+2. Update `README.md` to match the shipped state
+3. Write `designs/PHASE_X_HANDOFF.md`, then delete that phase's status doc
+4. File issues for deferred work; close the epic and its children
+5. Commit, push, and run the Session Completion checklist above
+
+## Conventions
+
+- **This repo is public, including beads issues.** Never commit API keys, service accounts,
+  keystores or personal data. Google API keys live only in Cloud Functions secrets.
+- **No feature code before the Phase 1 design sign-off.**
+- Mockups and fixtures use invented restaurants and placeholder images, never real Google content.

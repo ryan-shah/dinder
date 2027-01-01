@@ -1,5 +1,7 @@
 # Agent Instructions
 
+**Read `CLAUDE.md` first.** It has the project rules, phase workflow and conventions.
+
 This project uses **bd** (beads) for issue tracking. Run `bd prime` for full workflow context.
 
 > **Architecture in one line:** Issues live in a local Dolt database
