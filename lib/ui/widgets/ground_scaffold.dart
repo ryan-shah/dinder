@@ -1,5 +1,6 @@
 import 'package:dinder/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Whose screen it is. Dark theme uses the same night color for all three.
 enum Ground { shared, host, guest }
@@ -20,6 +21,8 @@ class GroundScaffold extends StatelessWidget {
       Ground.host => (colors.groundHost, colors.onGroundHost),
       Ground.guest => (colors.groundGuest, colors.onGroundGuest),
     };
+    final bool darkGround =
+        ThemeData.estimateBrightnessForColor(background) == Brightness.dark;
     return Theme(
       data: theme.copyWith(
         textTheme: theme.textTheme.apply(
@@ -27,9 +30,15 @@ class GroundScaffold extends StatelessWidget {
           displayColor: foreground,
         ),
       ),
-      child: Scaffold(
-        backgroundColor: background,
-        body: SafeArea(child: child),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        // Status bar icons must suit the ground, not the light or dark theme.
+        value: darkGround
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        child: Scaffold(
+          backgroundColor: background,
+          body: SafeArea(child: child),
+        ),
       ),
     );
   }

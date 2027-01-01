@@ -36,7 +36,8 @@ they both want to eat. Targets: web and Android first, iOS later.
 
 ## Constraints
 
-Prices and policies were checked on 2027-01-01. Re-check them in Phase 2.
+Prices and policies were re-checked against Google's own pages on 2027-01-01, in Phase 2. Real-world
+photo quality is still to be sampled (`dn-gs0.1`).
 
 - **No food-photo filter.** Google's place photos mix food, interiors and storefronts. Cards must
   look good with any photo, and with none.
@@ -44,7 +45,12 @@ Prices and policies were checked on 2027-01-01. Re-check them in Phase 2.
   people uses 40 photos at one per card (about 25 free sessions a month), or 120 at three (about 8).
   Load one photo per card and fetch more only on tap.
 - **Search** at the tier with rating, price and hours: 1,000 free per month, then $35 per 1,000.
-- **Storage.** Place IDs may be stored indefinitely. Names and reviews may not be copied and saved.
+- **Details by ID are billed per place.** Name, rating, price and hours together cost $20 per 1,000,
+  with 1,000 free per month. Fetching a 20-card deck this way for the guest is 20 calls, so about 50
+  free sessions a month, then $0.40 each. One repeat search returns up to 20 places in one call.
+- **Photo names can't be cached and can expire.** Get them from a fresh search or details call.
+  Google doesn't say how long the returned image URL lasts.
+- **Storage.** Coordinates may be kept for up to 30 days. Place IDs may be stored indefinitely. Names and reviews may not be copied and saved.
   Firestore stores place IDs only; details are fetched fresh.
 - **Attribution.** Show Google Maps credit with place content, credit photo authors, and give access
   to the source photo on Google Maps. Every mockup and screen must include these.
@@ -143,3 +149,8 @@ It is stored on the member document and removed when the session expires. Owner 
 2027-01-01: Added two screens to the Phase 1 set: typing a place by choice, and partner left
 (`dn-a5b.9`). "Leave session" sets `leftAt`. The partner-left screen shows only if they leave before
 finishing the deck. Closing the app or losing signal is not leaving.
+
+2027-01-01: Android builds are workflow artifacts, not public GitHub releases as in DejaPoo. Releases
+and a fixed signing key come with the friends release in Phase 5. The Claude review workflows were
+not ported, because this repo doesn't have their token. Publishing the main site keeps open PR
+previews, which DejaPoo's version deletes (`dn-gs0.5`).

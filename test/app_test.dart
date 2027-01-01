@@ -3,6 +3,7 @@ import 'package:dinder/ui/routing/app_router.dart';
 import 'package:dinder/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,6 +47,13 @@ void main() {
     await tester.tap(find.text('Back to start'));
     await tester.pumpAndSettle();
     expect(find.text('Host a session'), findsOneWidget);
+  });
+
+  testWidgets('status bar icons suit the ground', (WidgetTester tester) async {
+    await _open(tester, AppRoutes.home);
+    expect(SystemChrome.latestStyle, SystemUiOverlayStyle.light);
+    await _open(tester, AppRoutes.host);
+    expect(SystemChrome.latestStyle, SystemUiOverlayStyle.dark);
   });
 
   testWidgets('follows the system dark theme', (WidgetTester tester) async {

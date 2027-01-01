@@ -13,13 +13,13 @@ the same deck, and the app tells you when you match.
 
 Design mockups with invented restaurants.
 
-**Status:** the design is finished and approved; there is no app code yet. This is a from-scratch restart of a 2020 prototype.
+**Status:** the design is approved and the app shell runs on web and Android; the real screens come in Phase 3. This is a from-scratch restart of a 2020 prototype.
 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Repo reset and product spec | Done |
 | 1 | UI design: direction, screens, tokens | Done |
-| 2 | Flutter scaffold, CI, Places data check | Next |
+| 2 | Flutter scaffold, CI, Places data check | In progress |
 | 3 | Swipe flow on fake data | Planned |
 | 4 | Live backend (Firebase) | Planned |
 | 5 | Polish and friends release | Planned |
