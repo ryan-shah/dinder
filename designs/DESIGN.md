@@ -10,6 +10,7 @@ they both want to eat. Targets: web and Android first, iOS later.
 ## User flow
 
 1. **Host or join.** The host creates a session and shares a code, link or QR. The guest joins.
+   Each can add an optional first name; if it is blank, their partner sees "Them".
 2. **Preferences (host only in v1).** Location (GPS or typed), radius, and optional cuisine, price
    and open-now filters.
 3. **Swipe.** Both people get the same restaurants. Right is like, left is nope, and buttons do the
@@ -54,13 +55,14 @@ Prices and policies were checked on 2027-01-01. Re-check them in Phase 2.
 
 ```
 sessions/{id}          code, hostUid, guestUid?, filters, placeIds[], status, expiresAt
-  members/{uid}        finishedAt?
+  members/{uid}        displayName?, finishedAt?
   swipes/{uid_placeId} uid, placeId, liked
   matches/{placeId}    createdAt
 ```
 
 **Functions**
-- `createSession`, `joinSession`: joining enforces the two-person limit
+- `createSession`, `joinSession`: joining enforces the two-person limit; both accept an optional
+  `displayName`, trimmed and capped at 20 characters
 - `buildDeck`: searches Places and saves the ordered place IDs
 - `getCards`: fetches fresh details by ID, for the guest or a resumed session
 - `getPhoto`: returns an image URL without exposing the API key
@@ -131,3 +133,6 @@ host's settings only; the overlap moves to Phase 6. Owner decision.
 
 2027-01-01: Owner picked the "Two plates" visual direction over "Guest check" and "Table for two"
 (`dn-a5b.2`). Colors are starting values; final tokens come from `dn-a5b.7`.
+
+2027-01-01: Added an optional first name when hosting or joining, so matches can say "You and Sam".
+It is stored on the member document and removed when the session expires. Owner decision.
