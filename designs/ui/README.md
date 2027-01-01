@@ -59,11 +59,11 @@ Each name has a `Light` and a `Dark` version, except the icon.
 | Step | Files |
 |---|---|
 | Start | `Home` |
-| Host | `Setup`, `SetupDenied`, `Lobby` |
+| Host | `Setup`, `SetupPlace`, `SetupDenied`, `Lobby` |
 | Guest | `Join`, `JoinBad`, `JoinExpired`, `JoinFull` |
 | Both in | `Connected` |
 | Swipe | `Swipe`, `PoorPhoto`, `NoPhoto`, `Details`, `SwipeLike`, `SwipeNope`, `Undo` |
-| Swipe states | `Loading`, `Offline`, `NoResults`, `NoResultsGuest` |
+| Swipe states | `Loading`, `Offline`, `NoResults`, `NoResultsGuest`, `PartnerLeft` |
 | Match | `Match` |
 | Finish | `MatchesMid`, `MatchesLive`, `Matches`, `Waiting`, `NoMatches`, `MatchDetails` |
 | Wide web | `Wide` |

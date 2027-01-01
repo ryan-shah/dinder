@@ -22,12 +22,13 @@
   and icon". Not yet reviewed by the owner.
 - `dn-a5b.7`: tokens, contrast check, and all screens as PNG and HTML in `designs/ui/`. Every screen
   was rendered and looked at. The canvas and the repo match.
+- `dn-a5b.9`: added `SetupPlace` (type a place, no warning) and `PartnerLeft`, light and dark.
 
 ## In progress
 - `dn-a5b.8`: waiting for the owner to walk the flow and sign off.
 
 ## Next steps
-1. Get the owner's sign-off, and a decision on the two gaps below.
+1. Get the owner's sign-off.
 2. If screens change, update the canvas and `designs/ui/` together and rerun
    `python designs/ui/check_contrast.py`.
 3. After sign-off: write `PHASE_1_HANDOFF.md` with the approval, follow "Phase completion" in
@@ -37,9 +38,6 @@
 - Cards must work with poor or missing photos, and must show Google Maps and photo-author credit.
 - The owner may edit the canvas. Read the live `project/canvas.json` before changing it.
 - No feature code before `dn-a5b.8` closes.
-- Gap: "Change" on host setup opens the location-denied screen, so someone who only wants another
-  place is told location is off. It needs its own version without the warning.
-- Gap: no screen for a partner leaving partway through.
 
 ## Decisions made this phase
 - Visual direction is Two plates (`dn-a5b.2`). Reasons are in the `DESIGN.md` decisions table.
@@ -60,3 +58,5 @@
   until "More photos". Keys: left is nope, right is yes, Z is undo.
 - Icon: both plates run off the edges and the overlap holds a fork, which drops out at 32 px and
   below. Two whole red and yellow circles would look like Mastercard's logo, so avoid that form.
+- Partner left: existing matches stay. With no matches, hide "See all matches" and change the text.
+  It shows only when they leave before finishing; closing the app does not count.

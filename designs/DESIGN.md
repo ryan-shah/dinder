@@ -55,7 +55,7 @@ Prices and policies were checked on 2027-01-01. Re-check them in Phase 2.
 
 ```
 sessions/{id}          code, hostUid, guestUid?, filters, placeIds[], status, expiresAt
-  members/{uid}        displayName?, finishedAt?
+  members/{uid}        displayName?, finishedAt?, leftAt?
   swipes/{uid_placeId} uid, placeId, liked
   matches/{placeId}    createdAt
 ```
@@ -87,9 +87,9 @@ Tinder's flame or pink gradient. Use invented restaurants and placeholder images
 | Step | Screens and states |
 |---|---|
 | Start | Home (Host / Join) |
-| Host setup | Location, radius, cuisine, price, open now; permission denied |
+| Host setup | Location, typed place, radius, cuisine, price, open now; permission denied |
 | Connect | Host lobby with code, link and QR; guest code entry; bad, expired or full session |
-| Swipe | Card, expanded details, like/nope feedback, undo, progress, Done; loading, no results, offline |
+| Swipe | Card, expanded details, like/nope feedback, undo, progress, Done; loading, no results, offline, partner left |
 | Match | Popup: keep swiping or view matches |
 | Finish | Waiting for partner, match list, no matches, directions link |
 
@@ -139,3 +139,7 @@ It is stored on the member document and removed when the session expires. Owner 
 
 2027-01-01: Design tokens are final in `designs/ui/tokens.json` (`dn-a5b.7`). Tomato changed from
 `#F0452B` to `#F34E35` so navy text on it passes WCAG AA (4.76 to 1, up from 4.48).
+
+2027-01-01: Added two screens to the Phase 1 set: typing a place by choice, and partner left
+(`dn-a5b.9`). "Leave session" sets `leftAt`. The partner-left screen shows only if they leave before
+finishing the deck. Closing the app or losing signal is not leaving.
