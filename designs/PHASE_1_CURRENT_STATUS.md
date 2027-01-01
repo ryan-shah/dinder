@@ -20,20 +20,26 @@
   flow now links up in Play, from Home to directions. Not yet reviewed by the owner.
 - `dn-a5b.6`: wide web swipe layout (light and dark) and app icon concept, on the canvas page "Web
   and icon". Not yet reviewed by the owner.
+- `dn-a5b.7`: tokens, contrast check, and all screens as PNG and HTML in `designs/ui/`. Every screen
+  was rendered and looked at. The canvas and the repo match.
 
 ## In progress
-- Nothing mid-change.
+- `dn-a5b.8`: waiting for the owner to walk the flow and sign off.
 
 ## Next steps
-1. Apply any owner feedback on the wide layout and icon.
-2. Claim `dn-a5b.7`: save tokens (color, type, spacing, radii, motion, mapped to `ColorScheme`) and
-   all approved screens to `designs/ui/`. Read the live canvas files first; the owner may have edited.
-3. Sign-off `dn-a5b.8`.
+1. Get the owner's sign-off, and a decision on the two gaps below.
+2. If screens change, update the canvas and `designs/ui/` together and rerun
+   `python designs/ui/check_contrast.py`.
+3. After sign-off: write `PHASE_1_HANDOFF.md` with the approval, follow "Phase completion" in
+   `CLAUDE.md`, then start Phase 2.
 
 ## Known issues & gotchas
 - Cards must work with poor or missing photos, and must show Google Maps and photo-author credit.
 - The owner may edit the canvas. Read the live `project/canvas.json` before changing it.
 - No feature code before `dn-a5b.8` closes.
+- Gap: "Change" on host setup opens the location-denied screen, so someone who only wants another
+  place is told location is off. It needs its own version without the warning.
+- Gap: no screen for a partner leaving partway through.
 
 ## Decisions made this phase
 - Visual direction is Two plates (`dn-a5b.2`). Reasons are in the `DESIGN.md` decisions table.

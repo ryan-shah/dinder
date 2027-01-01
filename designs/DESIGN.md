@@ -31,7 +31,7 @@ they both want to eat. Targets: web and Android first, iOS later.
 | Restaurant data | Google Places API (New) | Yelp plans with photos start at $299/mo (checked 2027-01-01) |
 | Deck source | Host's settings only | Simplest version that works; host/guest overlap is a later feature |
 | Local database | None | Sessions are short-lived and live in Firestore |
-| Visual direction | Two plates: cobalt `#1F35C7`, yellow `#FFD84D`, tomato `#F0452B`, navy ink `#0E1650`; Bowlby One + Figtree; photo on a round plate; playful, direct voice | Overlapping plates explain the app at a glance and suit an icon; the round crop evens out mixed-quality photos. Trade-off: less of each photo shows |
+| Visual direction | Two plates: cobalt `#1F35C7`, yellow `#FFD84D`, tomato `#F34E35`, navy ink `#0E1650`; Bowlby One + Figtree; photo on a round plate; playful, direct voice | Overlapping plates explain the app at a glance and suit an icon; the round crop evens out mixed-quality photos. Trade-off: less of each photo shows |
 | First audience | Friends, by web link and APK | Store release is Phase 6 |
 
 ## Constraints
@@ -136,3 +136,6 @@ host's settings only; the overlap moves to Phase 6. Owner decision.
 
 2027-01-01: Added an optional first name when hosting or joining, so matches can say "You and Sam".
 It is stored on the member document and removed when the session expires. Owner decision.
+
+2027-01-01: Design tokens are final in `designs/ui/tokens.json` (`dn-a5b.7`). Tomato changed from
+`#F0452B` to `#F34E35` so navy text on it passes WCAG AA (4.76 to 1, up from 4.48).
