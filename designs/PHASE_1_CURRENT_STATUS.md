@@ -18,14 +18,17 @@
   (24 artboards). Optional name fields added to host setup and guest join. Not yet reviewed.
 - `dn-a5b.5`: finish screens, light and dark, on the canvas page "Finish" (12 artboards). The whole
   flow now links up in Play, from Home to directions. Not yet reviewed by the owner.
+- `dn-a5b.6`: wide web swipe layout (light and dark) and app icon concept, on the canvas page "Web
+  and icon". Not yet reviewed by the owner.
 
 ## In progress
 - Nothing mid-change.
 
 ## Next steps
-1. Apply any owner feedback on the finish screens.
-2. Claim `dn-a5b.6`: one wide web layout and an app icon concept, on a new canvas page.
-3. Tokens and saved screens `dn-a5b.7`; sign-off `dn-a5b.8`.
+1. Apply any owner feedback on the wide layout and icon.
+2. Claim `dn-a5b.7`: save tokens (color, type, spacing, radii, motion, mapped to `ColorScheme`) and
+   all approved screens to `designs/ui/`. Read the live canvas files first; the owner may have edited.
+3. Sign-off `dn-a5b.8`.
 
 ## Known issues & gotchas
 - Cards must work with poor or missing photos, and must show Google Maps and photo-author credit.
@@ -47,3 +50,7 @@
   `finishedAt` must be cleared when someone goes back.
 - Directions open Google Maps. The app has no map or "pick the winner" step in v1.
 - Overlapping plates always mean a match; waiting and no-match screens keep them apart.
+- Wide web: card beside a live match list; details show without a tap, and still only one photo loads
+  until "More photos". Keys: left is nope, right is yes, Z is undo.
+- Icon: both plates run off the edges and the overlap holds a fork, which drops out at 32 px and
+  below. Two whole red and yellow circles would look like Mastercard's logo, so avoid that form.
