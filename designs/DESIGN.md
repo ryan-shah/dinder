@@ -36,8 +36,8 @@ they both want to eat. Targets: web and Android first, iOS later.
 
 ## Constraints
 
-Prices and policies were re-checked against Google's own pages on 2027-01-01, in Phase 2. Real-world
-photo quality is still to be sampled (`dn-gs0.1`).
+Prices and policies were re-checked against Google's own pages on 2027-01-01, in Phase 2. Photo
+quality was sampled on 2027-01-02; see the log.
 
 - **No food-photo filter.** Google's place photos mix food, interiors and storefronts. Cards must
   look good with any photo, and with none.
@@ -48,6 +48,9 @@ photo quality is still to be sampled (`dn-gs0.1`).
 - **Details by ID are billed per place.** Name, rating, price and hours together cost $20 per 1,000,
   with 1,000 free per month. Fetching a 20-card deck this way for the guest is 20 calls, so about 50
   free sessions a month, then $0.40 each. One repeat search returns up to 20 places in one call.
+- **Daily quotas hold usage to the free tier.** Each is the monthly free amount divided by 31: 32 a
+  day for search, details and photos. One full session needs about 40 photos, so raise the photo cap
+  before real sessions in Phase 4.
 - **Photo names can't be cached and can expire.** Get them from a fresh search or details call.
   Google doesn't say how long the returned image URL lasts.
 - **Storage.** Coordinates may be kept for up to 30 days. Place IDs may be stored indefinitely. Names and reviews may not be copied and saved.
@@ -154,3 +157,13 @@ finishing the deck. Closing the app or losing signal is not leaving.
 and a fixed signing key come with the friends release in Phase 5. The Claude review workflows were
 not ported, because this repo doesn't have their token. Publishing the main site keeps open PR
 previews, which DejaPoo's version deletes (`dn-gs0.5`).
+
+2027-01-02: Sampled 20 real restaurants from one US suburb (`dn-gs0.1`), using 1 search and 20 photo
+calls as estimated. Every place had a rating, price, hours and 10 photos, and every first photo had
+an author and was big enough for the plate. The round crop worked on all 20. One area is not proof
+for everywhere, so keep the missing-photo and missing-field states.
+- **First photos are mostly buildings:** 12 exteriors, 7 dining rooms or patios, 1 of people, and none
+  mainly of food. Google doesn't label photos, so the app can't pick a food one. Cuisine must be easy
+  to read on the card.
+- **Names run long:** the median was 18 characters and the longest 54, which takes four lines on the
+  card. Cards show at most two lines, then "..."; Details shows the full name.
