@@ -69,6 +69,13 @@ class _DemoSheet extends ConsumerWidget {
               onChanged: (bool on) =>
                   notifier.set(options.copyWith(noPlaces: on)),
             ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Google’s daily limit is used up'),
+              value: options.rateLimited,
+              onChanged: (bool on) =>
+                  notifier.set(options.copyWith(rateLimited: on)),
+            ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               'Any 6 letters and numbers will join a session, except '

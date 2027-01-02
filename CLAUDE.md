@@ -60,7 +60,7 @@ flutter pub get
 dart format lib test                  # CI fails on unformatted code
 flutter analyze
 flutter test --timeout 30s
-flutter run -d chrome                 # or -d android
+flutter run -d chrome --dart-define=DEMO_MODE=true   # fakes; without it, the live backend
 flutter build web --release --dart-define=DEMO_MODE=true
 flutter build apk --debug --target-platform android-x64   # emulator only
 ```
@@ -69,6 +69,12 @@ flutter build apk --debug --target-platform android-x64   # emulator only
 - `tool/ci_version.sh` sets the version from the commit count; `tool/publish_pages.sh` updates
   `gh-pages`. Each PR gets a preview at `https://ryan-shah.github.io/dinder/pr-<N>/`.
 - No code generation yet: providers are written by hand.
+- Backend: `cd functions && npm ci && npm test` type-checks, then runs every test in the Firestore
+  emulator. Needs Node 22 and Java 25. On this machine both are portable and not on PATH:
+  `export PATH="$LOCALAPPDATA/Programs/nodejs-portable:$LOCALAPPDATA/Programs/jre25-portable/bin:$PATH"`
+- To play the live app locally without Google: put `GOOGLE_PLACES_API_KEY=fake` in the gitignored
+  `functions/.secret.local`, run `npm run build && npm run play` in `functions/`, build the app with
+  `--dart-define=EMULATOR_HOST=127.0.0.1`, then `node tool/guest.mjs CODE` joins as a second player.
 - `test/features/every_screen_test.dart` opens every screen in light, dark, small and wide. Set
   `DINDER_SHOTS=<folder>` to save each one as a PNG. Add a case for every new screen or state.
 

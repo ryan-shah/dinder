@@ -49,6 +49,21 @@ enum SessionPhase {
 
   /// No place fits the settings.
   noPlaces,
+
+  /// The places couldn't be found. [Session.problem] says why.
+  failed,
+}
+
+/// Why places couldn't be loaded.
+enum LoadProblem {
+  /// Google won't answer any more today.
+  dailyLimit,
+
+  /// Google is refusing calls for the moment.
+  busy,
+
+  /// Anything else, such as no connection.
+  unavailable,
 }
 
 @immutable
@@ -84,6 +99,7 @@ class Session {
     this.lastSwipedId,
     this.matchIds = const <String>[],
     this.finished = false,
+    this.problem,
   });
 
   final String id;
@@ -109,9 +125,12 @@ class Session {
   /// I tapped Done or reached the end of the deck.
   final bool finished;
 
+  /// Set when [phase] is [SessionPhase.failed].
+  final LoadProblem? problem;
+
   String get partnerName => partner?.name ?? 'Them';
 
-  int get placesLeft => placeIds.length - swipes.length;
+  int get placesLeft => _unswiped.length;
 
   Iterable<String> get _unswiped =>
       placeIds.where((String id) => !swipes.containsKey(id));
@@ -137,6 +156,7 @@ class Session {
     String? Function()? lastSwipedId,
     List<String>? matchIds,
     bool? finished,
+    LoadProblem? Function()? problem,
   }) => Session(
     id: id,
     code: code,
@@ -150,6 +170,7 @@ class Session {
     lastSwipedId: lastSwipedId == null ? this.lastSwipedId : lastSwipedId(),
     matchIds: matchIds ?? this.matchIds,
     finished: finished ?? this.finished,
+    problem: problem == null ? this.problem : problem(),
   );
 }
 

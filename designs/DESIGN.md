@@ -181,3 +181,20 @@ Phase 2 had changed the facts:
 - **Headings grow at most 10%** with the system text size. Otherwise words split on small phones.
 - **The public site is the same demo as the previews** until Phase 4, because there is no backend yet.
   Home says the places are made up.
+
+2027-01-02: Backend choices made while building Phase 4 (`dn-ehm`). Prices re-checked that day.
+- **Cards come from repeating the deck's search** (`dn-ehm.1`), not from 20 detail calls. A session costs
+  1 Text Search Pro call to build the deck (5,000 free a month, then $32 per 1,000), plus 1 Text Search
+  Enterprise call per person (1,000 free, then $35). Detail calls are made only for places the repeat
+  misses. Typing a place adds 1 Pro call. Photos are still the limit: about 40 a session.
+- **Decks are numbered.** Each rebuild raises `deck` on the session, and swipes, matches and "finished"
+  name the deck they belong to. Late writes for an old deck don't count, so nothing is deleted.
+- **A trigger builds the deck** when a session turns to `building`, so nobody waits on the call. A deck
+  built for settings that have since changed is thrown away.
+- **Added `retryDeck`, and a `failed` status with a reason.** Daily and short rate limits have their own
+  messages (`dn-ehm.2`). Nothing retries Google by itself.
+- **The host's coordinates** are in `sessions/{id}/private/origin`, which no member can read.
+- **Swiping, undo, finishing and leaving** are written straight to Firestore, so they work offline.
+- **Sessions last 24 hours.** Every document has `expiresAt`, and Firestore's TTL deletes it after that.
+- **Reloading the page resumes the session**, except that the last swipe can't be undone any more.
+- **Places that close** are left out on each device; the saved deck doesn't change.

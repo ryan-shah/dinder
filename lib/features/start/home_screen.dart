@@ -1,4 +1,5 @@
 import 'package:dinder/app_config.dart';
+import 'package:dinder/data/providers.dart';
 import 'package:dinder/features/start/demo_sheet.dart';
 import 'package:dinder/ui/routing/app_router.dart';
 import 'package:dinder/ui/theme/theme.dart';
@@ -7,13 +8,14 @@ import 'package:dinder/ui/widgets/flow_page.dart';
 import 'package:dinder/ui/widgets/ground_scaffold.dart';
 import 'package:dinder/ui/widgets/plate_scene.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => FlowPage(
+  Widget build(BuildContext context, WidgetRef ref) => FlowPage(
     ground: Ground.shared,
     actions: <Widget>[
       FilledButton(
@@ -24,15 +26,15 @@ class HomeScreen extends StatelessWidget {
         label: 'I have a code',
         onPressed: () => context.go(AppRoutes.join),
       ),
-      // Until Phase 4 every build is a demo.
-      TextButton(
-        style: TextButton.styleFrom(
-          foregroundColor: DinderColors.of(context).onGroundShared,
-          textStyle: appTextTheme.bodySmall,
+      if (ref.watch(isDemoProvider))
+        TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: DinderColors.of(context).onGroundShared,
+            textStyle: appTextTheme.bodySmall,
+          ),
+          onPressed: () => showDemoSheet(context),
+          child: const Text('Demo with made-up places. Options ($appVersion)'),
         ),
-        onPressed: () => showDemoSheet(context),
-        child: const Text('Demo with made-up places. Options ($appVersion)'),
-      ),
     ],
     children: <Widget>[
       PlateScene.home(),

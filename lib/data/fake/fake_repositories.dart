@@ -29,7 +29,10 @@ class FakeRestaurantRepository implements RestaurantRepository {
   final Duration delay;
 
   @override
-  Future<List<Restaurant>> getCards(List<String> placeIds) async {
+  Future<List<Restaurant>> getCards(
+    String sessionId,
+    List<String> placeIds,
+  ) async {
     await Future<void>.delayed(delay);
     final Map<String, Restaurant> byId = <String, Restaurant>{
       for (final FakePlace p in fakePlaces) p.restaurant.id: p.restaurant,
@@ -140,6 +143,10 @@ class FakeSessionRepository implements SessionRepository {
   }
 
   @override
+  Future<void> retryDeck(String sessionId) async =>
+      _buildDeck(_room(sessionId));
+
+  @override
   Future<void> swipe(
     String sessionId,
     String placeId, {
@@ -208,9 +215,19 @@ class FakeSessionRepository implements SessionRepository {
         lastSwipedId: () => null,
         matchIds: const <String>[],
         finished: false,
+        problem: () => null,
       ),
     );
     room.timer = Timer(deckDelay, () {
+      if (_options().rateLimited) {
+        room.update(
+          (Session s) => s.copyWith(
+            phase: SessionPhase.failed,
+            problem: () => LoadProblem.dailyLimit,
+          ),
+        );
+        return;
+      }
       final List<String> ids = _options().noPlaces && !hostFixedIt
           ? const <String>[]
           : <String>[

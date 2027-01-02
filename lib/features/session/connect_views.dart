@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:dinder/data/providers.dart';
 import 'package:dinder/domain/session.dart';
+import 'package:dinder/features/load_words.dart';
 import 'package:dinder/ui/theme/detail_colors.dart';
 import 'package:dinder/ui/theme/theme.dart';
 import 'package:dinder/ui/widgets/buttons.dart';
@@ -411,11 +412,13 @@ class NoPlacesView extends StatelessWidget {
 /// The places were found but their details didn't load.
 class LoadFailedView extends StatelessWidget {
   const LoadFailedView({
+    required this.problem,
     required this.onRetry,
     required this.onLeave,
     super.key,
   });
 
+  final LoadProblem problem;
   final VoidCallback onRetry;
   final VoidCallback onLeave;
 
@@ -423,15 +426,17 @@ class LoadFailedView extends StatelessWidget {
   Widget build(BuildContext context) => FlowPage(
     ground: Ground.host,
     actions: <Widget>[
-      FilledButton(onPressed: onRetry, child: const Text('Try again')),
+      // Trying again can't help until tomorrow.
+      if (problem != LoadProblem.dailyLimit)
+        FilledButton(onPressed: onRetry, child: const Text('Try again')),
       SecondaryButton(label: 'Leave session', onPressed: onLeave),
     ],
     children: <Widget>[
       const SizedBox(height: AppSpacing.xxl),
       PlateScene.noPlaces(),
-      const FlowMessage(
-        title: 'The kitchen’s stuck',
-        message: 'We couldn’t load your places. Check your connection.',
+      FlowMessage(
+        title: loadWords(problem).title,
+        message: loadWords(problem).message,
       ),
     ],
   );

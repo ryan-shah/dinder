@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:dinder/data/providers.dart';
 import 'package:dinder/domain/repositories.dart';
 import 'package:dinder/domain/session.dart';
+import 'package:dinder/features/load_words.dart';
 import 'package:dinder/ui/routing/app_router.dart';
 import 'package:dinder/ui/theme/theme.dart';
 import 'package:dinder/ui/widgets/buttons.dart';
@@ -31,6 +32,9 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
   bool _typingPlace = false;
   bool _locationDenied = false;
   bool _busy = false;
+
+  /// Why the last try failed.
+  String? _error;
   int _radius = const SessionSettings().radiusMiles;
   Set<String> _cuisines = const <String>{};
   Set<int> _prices = const <int>{};
@@ -67,14 +71,21 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
       await ref.read(locationRepositoryProvider).ensureAllowed();
       return true;
     } on LocationDeniedException {
-      if (mounted) {
-        setState(() {
-          _locationDenied = true;
-          _typingPlace = true;
-        });
-      }
+      _locationFailed();
       return false;
     }
+  }
+
+  void _locationFailed() {
+    if (!mounted) return;
+    setState(() {
+      _locationDenied = true;
+      _typingPlace = true;
+    });
+  }
+
+  void _fail(String message) {
+    if (mounted) setState(() => _error = message);
   }
 
   Future<void> _useLocation() async {
@@ -87,7 +98,10 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
 
   Future<void> _submit() async {
     if (_busy) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
       if (!_typingPlace && !await _locationWorks()) return;
       final SessionRepository repository = ref.read(sessionRepositoryProvider);
@@ -106,6 +120,18 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
         await repository.updateSettings(id, settings: settings, name: name);
       }
       if (mounted) context.go(AppRoutes.session(id));
+    } on LocationDeniedException {
+      _locationFailed();
+    } on PlaceNotFoundException {
+      _fail('We can’t find that place. Try a ZIP, or add the city.');
+    } on SessionNotFoundException {
+      _fail('This session has ended. Go back and host a new one.');
+    } on LoadException catch (e) {
+      _fail(
+        e.problem == LoadProblem.unavailable
+            ? 'That didn’t go through. Check your connection and try again.'
+            : loadWords(e.problem).message,
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -117,14 +143,21 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
     return FlowPage(
       ground: Ground.host,
       actions: <Widget>[
+        if (_error case final String error) ErrorNotice(error),
         ListenableBuilder(
           listenable: _place,
           builder: (BuildContext context, _) =>
               _typingPlace && _place.text.trim().isEmpty
               ? const _NeedsPlace()
               : FilledButton(
-                  onPressed: _submit,
-                  child: Text(id == null ? 'Create session' : 'Save settings'),
+                  onPressed: _busy ? null : _submit,
+                  child: Text(
+                    _busy
+                        ? 'One moment...'
+                        : id == null
+                        ? 'Create session'
+                        : 'Save settings',
+                  ),
                 ),
         ),
       ],
