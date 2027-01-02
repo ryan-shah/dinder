@@ -69,6 +69,8 @@ flutter build apk --debug --target-platform android-x64   # emulator only
 - `tool/ci_version.sh` sets the version from the commit count; `tool/publish_pages.sh` updates
   `gh-pages`. Each PR gets a preview at `https://ryan-shah.github.io/dinder/pr-<N>/`.
 - No code generation yet: providers are written by hand.
+- `test/features/every_screen_test.dart` opens every screen in light, dark, small and wide. Set
+  `DINDER_SHOTS=<folder>` to save each one as a PNG. Add a case for every new screen or state.
 
 Rules carried over from DejaPoo:
 
