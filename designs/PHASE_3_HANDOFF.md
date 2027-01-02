@@ -1,6 +1,6 @@
 # Phase 3 Handoff
 
-**Phase:** 3: Swipe flow on fake data (bd epic: `dn-j7f`, still open: see Android below)
+**Phase:** 3: Swipe flow on fake data (bd epic: `dn-j7f`, closed 2027-01-02)
 
 ## Phase summary
 
@@ -14,8 +14,9 @@ replace the fakes without touching the screens. Nothing talks to a server or to 
   "No overlap", and on a local release build as a host through undo, a drag, a match and Done.
 - Widget tests for swipe, undo, match, Done and no-match. PASS: `test/features/session_flow_test.dart`.
   The full suite is 186 tests.
-- Android. NOT CHECKED YET (`dn-j7f.9`): local APK builds ran out of memory. CI builds the APK, but
-  nobody has opened this version on a device.
+- Android. PASS: CI's APK (0.1.22) on a Pixel 9 emulator, in light and dark: hosting, swiping both
+  ways, undo, a match, Details, Done, and Back asking before it leaves. One swipe made just after the
+  emulator booted did nothing; the next eight all worked. Not tried on a real phone.
 - `README.md` updated. PASS: status and phase table.
 
 ## What changed
@@ -60,4 +61,5 @@ See the `dn-j7f` entry of 2027-01-02 in the `DESIGN.md` log.
 - The host can save new settings while the guest is joining. The fake rebuilds the deck; the live
   version needs a server-side rule for it.
 - Don't put a `LayoutBuilder` inside `FlowPage`; it measures its children's natural height.
-- This machine has 8 GB of RAM. Run Gradle, the emulator and the tests one at a time.
+- This machine has 8 GB of RAM, too little for a local APK build. Use the APK from CI's Android Build
+  run, and start the emulator with `-no-window` when nothing else heavy is running.

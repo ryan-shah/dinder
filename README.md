@@ -15,7 +15,7 @@ the same deck, and the app tells you when you match.
 
 Design mockups with invented restaurants.
 
-**Status:** you can play the whole flow in the app with made-up places and a
+**Status:** you can play the whole flow on the web and Android, with made-up places and a
 simulated partner. Real restaurants and real partners come in Phase 4. This is a from-scratch restart
 of a 2020 prototype.
 
@@ -24,8 +24,8 @@ of a 2020 prototype.
 | 0 | Repo reset and product spec | Done |
 | 1 | UI design: direction, screens, tokens | Done |
 | 2 | Flutter scaffold, CI, Places data check | Done |
-| 3 | Swipe flow on fake data | Final checks |
-| 4 | Live backend (Firebase) | Planned |
+| 3 | Swipe flow on fake data | Done |
+| 4 | Live backend (Firebase) | Next |
 | 5 | Polish and friends release | Planned |
 | 6 | Store release and extras | Later |
 
