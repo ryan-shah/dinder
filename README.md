@@ -2,6 +2,8 @@
 
 Swipe restaurants with someone, and find out where you both want to eat.
 
+**Website:** [ryan-shah.github.io/dinder](https://ryan-shah.github.io/dinder/)
+
 One person hosts a session and picks the area and filters. The other joins with a code. Both swipe
 the same deck, and the app tells you when you match.
 
@@ -13,7 +15,7 @@ the same deck, and the app tells you when you match.
 
 Design mockups with invented restaurants.
 
-**Status:** the design is approved and the app shell runs on web and Android; the real screens come in Phase 3. See the [current build](https://ryan-shah.github.io/dinder/). This is a from-scratch restart of a 2020 prototype.
+**Status:** the design is approved and the app shell runs on web and Android; the real screens come in Phase 3. This is a from-scratch restart of a 2020 prototype.
 
 | Phase | Scope | Status |
 |---|---|---|
