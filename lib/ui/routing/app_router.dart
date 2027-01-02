@@ -1,6 +1,8 @@
-import 'package:dinder/features/home/home_screen.dart';
-import 'package:dinder/features/placeholder/placeholder_screen.dart';
-import 'package:dinder/ui/widgets/ground_scaffold.dart';
+import 'package:dinder/features/session/session_screen.dart';
+import 'package:dinder/features/start/dead_end_screen.dart';
+import 'package:dinder/features/start/home_screen.dart';
+import 'package:dinder/features/start/host_setup_screen.dart';
+import 'package:dinder/features/start/join_screen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +11,10 @@ abstract final class AppRoutes {
   static const String home = '/';
   static const String host = '/host';
   static const String join = '/join';
+
+  /// Everything from the lobby to the match list. The session's state picks what shows.
+  static String session(String id) => '/session/$id';
+  static String sessionSettings(String id) => '/session/$id/settings';
 }
 
 /// Web keeps Flutter's default hash URLs, so invites look like `/#/join/CODE`.
@@ -24,26 +30,30 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
           GoRoute(
             path: 'host',
             builder: (BuildContext context, GoRouterState state) =>
-                const PlaceholderScreen(
-                  ground: Ground.host,
-                  title: 'Host a session',
-                ),
+                const HostSetupScreen(),
           ),
           GoRoute(
             path: 'join',
             builder: (BuildContext context, GoRouterState state) =>
-                const PlaceholderScreen(
-                  ground: Ground.guest,
-                  title: 'Join a session',
+                const JoinScreen(),
+          ),
+          GoRoute(
+            path: 'join/:code',
+            builder: (BuildContext context, GoRouterState state) =>
+                JoinScreen(code: state.pathParameters['code']),
+          ),
+          GoRoute(
+            path: 'session/:id',
+            builder: (BuildContext context, GoRouterState state) =>
+                SessionScreen(
+                  key: ValueKey<String>(state.pathParameters['id']!),
+                  id: state.pathParameters['id']!,
                 ),
             routes: <RouteBase>[
               GoRoute(
-                path: ':code',
+                path: 'settings',
                 builder: (BuildContext context, GoRouterState state) =>
-                    PlaceholderScreen(
-                      ground: Ground.guest,
-                      title: 'Join ${state.pathParameters['code']}',
-                    ),
+                    HostSetupScreen(sessionId: state.pathParameters['id']),
               ),
             ],
           ),
@@ -51,8 +61,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
     ],
     errorBuilder: (BuildContext context, GoRouterState state) =>
-        const PlaceholderScreen(
-          ground: Ground.shared,
+        const DeadEndScreen(
           title: 'Page not found',
           message: 'That link doesn’t go anywhere.',
         ),
