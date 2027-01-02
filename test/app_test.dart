@@ -28,7 +28,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_background(tester), DinderColors.light.groundHost);
 
-    await tester.tap(find.text('Back to start'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('I have a code'), findsOneWidget);
   });
@@ -37,7 +37,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await _open(tester, '/join/K7QM2X');
-    expect(find.text('Join K7QM2X'), findsOneWidget);
+    expect(find.text('K7QM2X'), findsOneWidget);
     expect(_background(tester), DinderColors.light.groundGuest);
   });
 
@@ -63,7 +63,7 @@ void main() {
     expect(_background(tester), DinderColors.dark.groundHost);
     expect(
       tester
-          .renderObject<RenderParagraph>(find.text('Host a session'))
+          .renderObject<RenderParagraph>(find.text('Set the table'))
           .text
           .style
           ?.color,

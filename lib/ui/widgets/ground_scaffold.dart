@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 /// Whose screen it is. Dark theme uses the same night color for all three.
 enum Ground { shared, host, guest }
 
-/// A scaffold on one of the grounds, with text colored to suit it.
+/// A scaffold on one of the grounds, with text and main buttons colored to suit it.
 class GroundScaffold extends StatelessWidget {
   const GroundScaffold({required this.ground, required this.child, super.key});
 
@@ -28,6 +28,20 @@ class GroundScaffold extends StatelessWidget {
         textTheme: theme.textTheme.apply(
           bodyColor: foreground,
           displayColor: foreground,
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: theme.filledButtonTheme.style!.copyWith(
+            backgroundColor: WidgetStatePropertyAll<Color>(
+              ground == Ground.shared
+                  ? colors.actionOnShared
+                  : colors.actionOnColor,
+            ),
+            foregroundColor: WidgetStatePropertyAll<Color>(
+              ground == Ground.shared
+                  ? colors.onActionOnShared
+                  : colors.onActionOnColor,
+            ),
+          ),
         ),
       ),
       child: AnnotatedRegion<SystemUiOverlayStyle>(

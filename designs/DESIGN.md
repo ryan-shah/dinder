@@ -167,3 +167,17 @@ for everywhere, so keep the missing-photo and missing-field states.
   to read on the card.
 - **Names run long:** the median was 18 characters and the longest 54, which takes four lines on the
   card. Cards show at most two lines, then "..."; Details shows the full name.
+
+2027-01-02: Choices made while building the swipe flow (`dn-j7f`), where the mockups were silent or
+Phase 2 had changed the facts:
+- **Cuisine comes first on the card and is filled in.** The mockups put it second, in the same style
+  as the rest. Most real first photos don't show food.
+- **Yellow stays the host for both people.** A guest's own plate is tomato, so their match screen
+  shows the host on the left and "You" on the right.
+- **Back button:** closes the top screen first, then asks before leaving the session.
+- **Done with no matches and places left** shows "No matches yet", with Back to swiping and Leave.
+- **After the last card,** a match offers only the match list, not "Keep swiping".
+- **Wide screens** other than swiping use the phone layout in a centered 430 px column (`dn-j7f.2`).
+- **Headings grow at most 10%** with the system text size. Otherwise words split on small phones.
+- **The public site is the same demo as the previews** until Phase 4, because there is no backend yet.
+  Home says the places are made up.
