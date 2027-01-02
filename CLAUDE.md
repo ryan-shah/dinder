@@ -53,7 +53,24 @@ bd close <id>         # Complete work
 
 ## Build & Test
 
-There is no app code yet. Phase 2 adds the real commands here. Rules carried over from DejaPoo:
+CI pins Flutter 3.44.4, the version installed locally. Bump both together.
+
+```bash
+flutter pub get
+dart format lib test                  # CI fails on unformatted code
+flutter analyze
+flutter test --timeout 30s
+flutter run -d chrome                 # or -d android
+flutter build web --release --dart-define=DEMO_MODE=true
+flutter build apk --debug --target-platform android-x64   # emulator only
+```
+
+- `lib/ui/theme/` mirrors `designs/ui/tokens.json`, and a test fails if they differ.
+- `tool/ci_version.sh` sets the version from the commit count; `tool/publish_pages.sh` updates
+  `gh-pages`. Each PR gets a preview at `https://ryan-shah.github.io/dinder/pr-<N>/`.
+- No code generation yet: providers are written by hand.
+
+Rules carried over from DejaPoo:
 
 - Always run `flutter test --timeout 30s`. It does not bound `testWidgets`.
 - Never use `flutter test --platform chrome`; it hangs on this Windows machine.

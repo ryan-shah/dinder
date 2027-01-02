@@ -1,0 +1,47 @@
+name: Android Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# The APK is a workflow artifact only. Public releases and a fixed signing key
+# come with the friends release in Phase 5.
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Full history: tool/ci_version.sh counts commits.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Compute version
+        id: version
+        run: bash tool/ci_version.sh
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: '17'
+      # Keep in step with the local version in CLAUDE.md.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.4
+          cache: true
+      - run: flutter pub get
+      - name: Build APK
+        run: |
+          flutter build apk --release \
+            --build-name="${{ steps.version.outputs.name }}" \
+            --build-number="${{ steps.version.outputs.code }}" \
+            --dart-define=APP_VERSION="${{ steps.version.outputs.name }}" \
+            --dart-define=DEMO_MODE=${{ github.event_name == 'pull_request' }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dinder-v${{ steps.version.outputs.name }}
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
