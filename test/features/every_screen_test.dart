@@ -58,6 +58,36 @@ class _FailsToLoad implements RestaurantRepository {
       Future<List<Restaurant>>.error(Exception('offline'));
 }
 
+/// Fails the way the live repositories do.
+class _RateLimited implements RestaurantRepository {
+  const _RateLimited({this.photosOnly = false});
+
+  final bool photosOnly;
+
+  @override
+  Future<List<Restaurant>> getCards(String sessionId, List<String> placeIds) =>
+      photosOnly
+      ? const FakeRestaurantRepository(
+          delay: Duration.zero,
+        ).getCards(sessionId, placeIds)
+      : Future<List<Restaurant>>.error(
+          const LoadException(LoadProblem.dailyLimit),
+        );
+
+  @override
+  Future<Uri> photoUri(PlacePhoto photo) =>
+      Future<Uri>.error(const LoadException(LoadProblem.dailyLimit));
+}
+
+class _CannotStart implements SessionRepository {
+  const _CannotStart(this.error);
+
+  final Exception error;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<String>.error(error);
+}
+
 final List<String> _deck = <String>[
   for (final FakePlace p in fakePlaces.take(20)) p.restaurant.id,
 ];
@@ -69,6 +99,7 @@ Session _session({
   int swiped = 1,
   List<String> matches = const <String>[],
   bool finished = false,
+  LoadProblem? problem,
 }) => Session(
   id: 's',
   code: 'FGW7KM',
@@ -80,6 +111,7 @@ Session _session({
   swipes: <String, bool>{for (final String id in _deck.take(swiped)) id: true},
   matchIds: matches,
   finished: finished,
+  problem: problem,
 );
 
 const Partner _done = Partner(name: 'Sam', finished: true);
@@ -96,6 +128,8 @@ class _Case {
     this.location,
     this.options = const DemoOptions(),
     this.act,
+    this.sessions,
+    this.shows,
   });
 
   final String name;
@@ -105,6 +139,10 @@ class _Case {
   final String? location;
   final DemoOptions options;
   final _Act? act;
+  final SessionRepository? sessions;
+
+  /// Text that must be on screen at the end.
+  final String? shows;
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
@@ -157,6 +195,52 @@ final List<_Case> _cases = <_Case>[
   _Case('Swipe', session: _session()),
   _Case('Loading', session: _session(), places: const _NeverLoads()),
   _Case('LoadFailed', session: _session(), places: const _FailsToLoad()),
+  _Case(
+    'RateLimitedDeck',
+    session: _session(
+      phase: SessionPhase.failed,
+      problem: LoadProblem.dailyLimit,
+    ),
+    shows: 'We’ve hit today’s limit',
+  ),
+  _Case(
+    'RateLimitedBusy',
+    session: _session(phase: SessionPhase.failed, problem: LoadProblem.busy),
+    shows: 'Give it a minute',
+  ),
+  _Case(
+    'RateLimitedCards',
+    session: _session(),
+    places: const _RateLimited(),
+    shows: 'We’ve hit today’s limit',
+  ),
+  _Case(
+    'RateLimitedPhoto',
+    session: _session(),
+    places: const _RateLimited(photosOnly: true),
+    shows: 'HN',
+  ),
+  _Case(
+    'SetupUnknownPlace',
+    location: '/host',
+    sessions: const _CannotStart(PlaceNotFoundException()),
+    act: (WidgetTester t) => _tap(t, find.text('Create session')),
+    shows: 'We can’t find that place',
+  ),
+  _Case(
+    'SetupRateLimited',
+    location: '/host',
+    sessions: const _CannotStart(LoadException(LoadProblem.dailyLimit)),
+    act: (WidgetTester t) => _tap(t, find.text('Create session')),
+    shows: 'We’ve hit today’s limit',
+  ),
+  _Case(
+    'JoinFailed',
+    location: '/join',
+    sessions: const _CannotStart(LoadException(LoadProblem.unavailable)),
+    act: _join('FGW7KM'),
+    shows: 'We couldn’t reach the table',
+  ),
   _Case(
     'Match',
     session: _session(swiped: 2),
@@ -297,6 +381,8 @@ void main() {
           final GlobalKey shot = GlobalKey();
           final ProviderContainer container = ProviderContainer(
             overrides: [
+              if (c.sessions case final SessionRepository sessions)
+                sessionRepositoryProvider.overrideWithValue(sessions),
               if (c.session != null)
                 sessionRepositoryProvider.overrideWithValue(
                   _FixedSession(c.session!, c.next),
@@ -339,6 +425,9 @@ void main() {
             });
           }
           expect(tester.takeException(), isNull);
+          if (c.shows case final String text) {
+            expect(find.textContaining(text), findsOneWidget);
+          }
           await tester.pumpWidget(const SizedBox());
           container.dispose();
           await tester.pump();

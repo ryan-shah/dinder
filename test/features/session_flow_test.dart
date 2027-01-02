@@ -290,4 +290,18 @@ void main() {
     await _wait(tester, const Duration(seconds: 7));
     expect(find.text('1 of 2'), findsOneWidget);
   });
+
+  _flowTest(
+    'the daily limit shows its own screen, with no retry',
+    (WidgetTester tester, ProviderContainer container) async {
+      await _tap(tester, 'Host a session');
+      await _tap(tester, 'Create session');
+      await _wait(tester, const Duration(seconds: 7));
+      expect(find.text('Kitchen’s closed'), findsOneWidget);
+      expect(find.text('Try again'), findsNothing);
+      await _tap(tester, 'Leave session');
+      expect(find.text('I have a code'), findsOneWidget);
+    },
+    options: const DemoOptions(rateLimited: true),
+  );
 }

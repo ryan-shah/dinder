@@ -137,3 +137,43 @@ InputDecoration fieldDecoration(
     focusedBorder: border(borderColor ?? scheme.primary),
   );
 }
+
+/// Says what went wrong, and is read aloud when it appears.
+class ErrorNotice extends StatelessWidget {
+  const ErrorNotice(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final bool dark = scheme.brightness == Brightness.dark;
+    final Color foreground = dark ? scheme.onError : scheme.onInverseSurface;
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: dark ? scheme.error : scheme.inverseSurface,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.md,
+          children: <Widget>[
+            StrokeIcon(StrokeGlyph.alert, size: 24, color: foreground),
+            Expanded(
+              child: Text(
+                message,
+                style: appTextTheme.bodyMedium!.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: foreground,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

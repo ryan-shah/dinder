@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Anything not allowed here is denied. Functions bypass these rules; only they create sessions,
+    // members and matches. sessions/{id}/private holds the host's coordinates and has no rule.
+    match /sessions/{sessionId} {
+      function isMember(session) {
+        return request.auth != null
+          && request.auth.uid in [session.hostUid, session.guestUid];
+      }
+      function session() {
+        return get(/databases/$(database)/documents/sessions/$(sessionId)).data;
+      }
+
+      allow get: if isMember(resource.data);
+
+      match /members/{uid} {
+        allow read: if isMember(session());
+        allow update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['finishedDeck', 'leftAt'])
+          && request.resource.data.finishedDeck in [0, resource.data.finishedDeck, session().deck]
+          && request.resource.data.leftAt in [resource.data.leftAt, request.time];
+      }
+
+      // A partner's swipes stay secret until they match.
+      match /swipes/{swipeId} {
+        allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+        allow create: if validSwipe(request.resource.data, session());
+        allow delete: if request.auth != null && resource.data.uid == request.auth.uid
+          && !exists(/databases/$(database)/documents/sessions/$(sessionId)/matches/$(string(resource.data.deck) + '_' + resource.data.placeId));
+
+        function validSwipe(swipe, s) {
+          return isMember(s)
+            && swipe.keys().hasOnly(['uid', 'deck', 'placeId', 'liked', 'expiresAt'])
+            && swipe.uid == request.auth.uid
+            && swipe.deck == s.deck
+            && swipe.placeId in s.placeIds
+            && swipe.liked is bool
+            && swipe.expiresAt == s.expiresAt
+            && s.expiresAt > request.time
+            && swipeId == swipe.uid + '_' + string(swipe.deck) + '_' + swipe.placeId;
+        }
+      }
+
+      match /matches/{matchId} {
+        allow read: if isMember(session());
+      }
+    }
+  }
+}

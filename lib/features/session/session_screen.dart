@@ -12,6 +12,7 @@ import 'package:dinder/features/session/swipe_view.dart';
 import 'package:dinder/features/start/dead_end_screen.dart';
 import 'package:dinder/ui/routing/app_router.dart';
 import 'package:dinder/ui/theme/theme.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -77,6 +78,14 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
   Future<void> _setFinished(bool finished) =>
       _repository.setFinished(widget.id, finished: finished);
 
+  Future<void> _retryDeck() async {
+    try {
+      await _repository.retryDeck(widget.id);
+    } on LoadException {
+      // The screen already says what's wrong, and stays up to try again.
+    }
+  }
+
   Future<void> _leave({String to = AppRoutes.home}) async {
     context.go(to);
     await _repository.leave(widget.id);
@@ -134,8 +143,8 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       return const DeadEndScreen(
         title: 'No session here',
         message:
-            'It isn’t open on this device. Reloading the page ends a session '
-            'for now, so start or join another one.',
+            'It may have ended, or it was opened on another device. Start or '
+            'join another one.',
       );
     }
     final Session? session = state.value;
@@ -169,36 +178,54 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
       case SessionPhase.building:
         return ('connected', ConnectedView(session: session, onLeave: _leave));
       case SessionPhase.noPlaces:
+        return _noPlaces(session);
+      case SessionPhase.failed:
         return (
-          'noPlaces',
-          NoPlacesView(
-            session: session,
-            onEdit: () => context.go(AppRoutes.sessionSettings(widget.id)),
+          'failed',
+          LoadFailedView(
+            problem: session.problem ?? LoadProblem.unavailable,
+            onRetry: _retryDeck,
             onLeave: _leave,
           ),
         );
       case SessionPhase.ready:
-        final AsyncValue<Map<String, Restaurant>> cards = ref.watch(
-          cardsProvider(widget.id),
-        );
+        final AsyncValue<DeckCards> cards = ref.watch(cardsProvider(widget.id));
         if (cards.hasError && !cards.isLoading) {
           return (
             'failed',
             LoadFailedView(
+              problem: switch (cards.error) {
+                LoadException(:final LoadProblem problem) => problem,
+                _ => LoadProblem.unavailable,
+              },
               onRetry: () => ref.invalidate(cardsProvider(widget.id)),
               onLeave: _leave,
             ),
           );
         }
-        final Map<String, Restaurant> places =
-            cards.value ?? const <String, Restaurant>{};
+        final DeckCards? deck = cards.value;
         // The cards can lag one frame behind a new deck.
-        if (!session.placeIds.every(places.containsKey)) {
+        if (deck == null || !listEquals(deck.placeIds, session.placeIds)) {
           return ('loading', const LoadingView());
         }
-        return _deckView(session, places);
+        // A place that closed since the deck was built has no card, so leave it out.
+        final Session dealt = session.copyWith(
+          placeIds: session.placeIds.where(deck.byId.containsKey).toList(),
+          matchIds: session.matchIds.where(deck.byId.containsKey).toList(),
+        );
+        if (dealt.placeIds.isEmpty) return _noPlaces(session);
+        return _deckView(dealt, deck.byId);
     }
   }
+
+  (String, Widget) _noPlaces(Session session) => (
+    'noPlaces',
+    NoPlacesView(
+      session: session,
+      onEdit: () => context.go(AppRoutes.sessionSettings(widget.id)),
+      onLeave: _leave,
+    ),
+  );
 
   (String, Widget) _deckView(Session session, Map<String, Restaurant> places) {
     void openDetails(Restaurant place) => setState(() => _detailsId = place.id);

@@ -20,6 +20,7 @@ class DemoOptions {
     this.locationDenied = false,
     this.offline = false,
     this.noPlaces = false,
+    this.rateLimited = false,
   });
 
   final PartnerStyle partner;
@@ -27,16 +28,21 @@ class DemoOptions {
   final bool offline;
   final bool noPlaces;
 
+  /// Google won't find any more places today.
+  final bool rateLimited;
+
   DemoOptions copyWith({
     PartnerStyle? partner,
     bool? locationDenied,
     bool? offline,
     bool? noPlaces,
+    bool? rateLimited,
   }) => DemoOptions(
     partner: partner ?? this.partner,
     locationDenied: locationDenied ?? this.locationDenied,
     offline: offline ?? this.offline,
     noPlaces: noPlaces ?? this.noPlaces,
+    rateLimited: rateLimited ?? this.rateLimited,
   );
 }
 

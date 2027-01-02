@@ -1,6 +1,7 @@
 import 'package:dinder/data/providers.dart';
 import 'package:dinder/domain/repositories.dart';
 import 'package:dinder/domain/session.dart';
+import 'package:dinder/features/load_words.dart';
 import 'package:dinder/features/start/host_setup_screen.dart';
 import 'package:dinder/ui/routing/app_router.dart';
 import 'package:dinder/ui/theme/theme.dart';
@@ -33,6 +34,9 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
   JoinProblem? _problem;
   bool _busy = false;
 
+  /// Why the last try failed, when the code isn't to blame.
+  String? _error;
+
   static String _cleanCode(String typed) {
     final String cleaned = typed.toUpperCase().replaceAll(
       RegExp('[^A-Z0-9]'),
@@ -56,7 +60,11 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
       setState(() => _problem = JoinProblem.badCode);
       return;
     }
-    _busy = true;
+    setState(() {
+      _busy = true;
+      _problem = null;
+      _error = null;
+    });
     try {
       final String id = await ref
           .read(sessionRepositoryProvider)
@@ -64,8 +72,16 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
       if (mounted) context.go(AppRoutes.session(id));
     } on JoinException catch (e) {
       if (mounted) setState(() => _problem = e.problem);
+    } on LoadException catch (e) {
+      if (mounted) {
+        setState(
+          () => _error = e.problem == LoadProblem.unavailable
+              ? 'We couldn’t reach the table. Check your connection and try again.'
+              : loadWords(e.problem).message,
+        );
+      }
     } finally {
-      _busy = false;
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -134,7 +150,16 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     return FlowPage(
       ground: Ground.guest,
       actions: <Widget>[
-        FilledButton(onPressed: _join, child: Text(bad ? 'Try again' : 'Join')),
+        FilledButton(
+          onPressed: _busy ? null : _join,
+          child: Text(
+            _busy
+                ? 'One moment...'
+                : bad || _error != null
+                ? 'Try again'
+                : 'Join',
+          ),
+        ),
       ],
       children: <Widget>[
         Stack(
@@ -212,10 +237,11 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
               ),
               const SizedBox(height: 14),
               if (bad)
-                _BadCode(
-                  background: dark ? scheme.error : scheme.inverseSurface,
-                  foreground: dark ? scheme.onError : scheme.onInverseSurface,
+                const ErrorNotice(
+                  'No session has that code. Check it with your host and try again.',
                 )
+              else if (_error case final String error)
+                ErrorNotice(error)
               else
                 Text(
                   'It’s 6 letters and numbers. If they sent a link or QR code, '
@@ -233,39 +259,4 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
       ],
     );
   }
-}
-
-class _BadCode extends StatelessWidget {
-  const _BadCode({required this.background, required this.foreground});
-
-  final Color background;
-  final Color foreground;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpacing.md,
-        children: <Widget>[
-          StrokeIcon(StrokeGlyph.alert, size: 24, color: foreground),
-          Expanded(
-            child: Text(
-              'No session has that code. Check it with your host and try again.',
-              style: appTextTheme.bodyMedium!.copyWith(
-                fontWeight: FontWeight.w700,
-                color: foreground,
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }
