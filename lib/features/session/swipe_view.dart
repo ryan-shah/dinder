@@ -147,15 +147,18 @@ class _SwipeViewState extends State<SwipeView> {
                     min(AppSizes.cardPlate, box.maxWidth - 72),
                     max(180, box.maxHeight - 224),
                   );
-                  return SingleChildScrollView(
-                    clipBehavior: Clip.none,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _swipeDeck(
-                      radius: AppRadii.card,
-                      card: _PhoneCard(
-                        place: widget.place,
-                        plate: plate,
-                        onTap: () => widget.onDetails(widget.place),
+                  return ClipRect(
+                    clipper: const _ClipBelow(),
+                    child: SingleChildScrollView(
+                      clipBehavior: Clip.none,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: _swipeDeck(
+                        radius: AppRadii.card,
+                        card: _PhoneCard(
+                          place: widget.place,
+                          plate: plate,
+                          onTap: () => widget.onDetails(widget.place),
+                        ),
                       ),
                     ),
                   );
@@ -261,8 +264,7 @@ class _SwipeViewState extends State<SwipeView> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        Semantics(
-                          header: true,
+                        Heading(
                           child: Text(
                             count == 0 ? 'No matches yet' : matchCount(count),
                             style: appTextTheme.titleMedium!.copyWith(
@@ -293,6 +295,17 @@ class _SwipeViewState extends State<SwipeView> {
       ),
     );
   }
+}
+
+/// Keeps a tall card from running under the buttons, but lets it fly off the other sides.
+class _ClipBelow extends CustomClipper<Rect> {
+  const _ClipBelow();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(-10000, -10000, 10000, size.height);
+
+  @override
+  bool shouldReclip(_ClipBelow old) => false;
 }
 
 /// The bar, "7 of 20" and Done.
@@ -375,15 +388,16 @@ class _PhoneCard extends StatelessWidget {
           CreditRow(place: place),
           const SizedBox(height: AppSpacing.xs),
           Semantics(
-            header: true,
             button: true,
             hint: 'Opens details',
-            child: Text(
-              place.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: appTextTheme.titleLarge!.copyWith(
-                color: Theme.of(context).colorScheme.onSurface,
+            child: Heading(
+              child: Text(
+                place.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: appTextTheme.titleLarge!.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ),
           ),
@@ -430,12 +444,9 @@ class _WideCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Semantics(
-                  header: true,
+                Heading(
                   child: Text(
                     place.name,
-                    maxLines: 4,
-                    overflow: TextOverflow.ellipsis,
                     style: appTextTheme.headlineSmall!.copyWith(
                       color: scheme.onSurface,
                     ),

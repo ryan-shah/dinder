@@ -156,11 +156,15 @@ class CreditRow extends StatelessWidget {
     final TextStyle plain = appTextTheme.bodySmall!.copyWith(
       color: color ?? Theme.of(context).colorScheme.onSurfaceVariant,
     );
-    return Row(
-      spacing: AppSpacing.md,
-      children: <Widget>[
-        Expanded(
-          child: Wrap(
+    return SizedBox(
+      width: double.infinity,
+      // The Google Maps credit drops to its own line when there is no room.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpacing.md,
+        children: <Widget>[
+          Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: AppSpacing.sm,
             children: switch (shown.length) {
@@ -178,9 +182,9 @@ class CreditRow extends StatelessWidget {
               ],
             },
           ),
-        ),
-        GoogleMapsCredit(color: color),
-      ],
+          GoogleMapsCredit(color: color),
+        ],
+      ),
     );
   }
 }

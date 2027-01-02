@@ -18,5 +18,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     }
     await loader.load();
   }
+  // The system supplies Roboto, for the Google Maps credit. Any real font will do here.
+  await (FontLoader(
+    'Roboto',
+  )..addFont(rootBundle.load('assets/fonts/Figtree-Variable.ttf'))).load();
   await testMain();
 }

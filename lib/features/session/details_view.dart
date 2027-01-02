@@ -71,8 +71,7 @@ class DetailsView extends StatelessWidget {
               children: <Widget>[
                 CreditRow(place: place, photoCount: _detailPhotos),
                 const SizedBox(height: 6),
-                Semantics(
-                  header: true,
+                Heading(
                   child: Text(
                     place.name,
                     style: appTextTheme.titleLarge!.copyWith(

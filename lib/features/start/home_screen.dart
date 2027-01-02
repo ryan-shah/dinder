@@ -38,10 +38,14 @@ class HomeScreen extends StatelessWidget {
       PlateScene.home(),
       Padding(
         padding: const EdgeInsets.fromLTRB(24, AppSpacing.md, 24, 0),
-        child: GroundText(
-          'Dinder',
-          (TextTheme t) => t.displayLarge,
-          header: true,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: GroundText(
+            'Dinder',
+            (TextTheme t) => t.displayLarge,
+            header: true,
+          ),
         ),
       ),
       Padding(

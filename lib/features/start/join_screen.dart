@@ -159,47 +159,55 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
               const SizedBox(height: 10),
               Semantics(
                 label: 'Session code',
-                child: TextField(
-                  controller: _code,
-                  textAlign: TextAlign.center,
-                  textCapitalization: TextCapitalization.characters,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _join(),
-                  inputFormatters: <TextInputFormatter>[
-                    TextInputFormatter.withFunction((_, TextEditingValue v) {
-                      final String code = _cleanCode(v.text);
-                      return TextEditingValue(
-                        text: code,
-                        selection: TextSelection.collapsed(
-                          offset: v.selection.baseOffset.clamp(0, code.length),
+                // Already large, and all six characters have to fit.
+                child: MediaQuery.withNoTextScaling(
+                  child: TextField(
+                    controller: _code,
+                    textAlign: TextAlign.center,
+                    textCapitalization: TextCapitalization.characters,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _join(),
+                    inputFormatters: <TextInputFormatter>[
+                      TextInputFormatter.withFunction((_, TextEditingValue v) {
+                        final String code = _cleanCode(v.text);
+                        return TextEditingValue(
+                          text: code,
+                          selection: TextSelection.collapsed(
+                            offset: v.selection.baseOffset.clamp(
+                              0,
+                              code.length,
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
+                    style: appTextTheme.headlineMedium!.copyWith(
+                      letterSpacing: 4,
+                      color: scheme.onSurface,
+                    ),
+                    decoration:
+                        fieldDecoration(
+                          context,
+                          fill: scheme.surface,
+                          hint: 'ABC123',
+                          radius: 28,
+                          borderWidth: 4,
+                          borderColor: bad
+                              ? (dark ? scheme.error : scheme.onSurface)
+                              : null,
+                        ).copyWith(
+                          hintStyle: TextStyle(
+                            color: scheme.onSurfaceVariant.withValues(
+                              alpha: .35,
+                            ),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 18,
+                          ),
                         ),
-                      );
-                    }),
-                  ],
-                  style: appTextTheme.headlineMedium!.copyWith(
-                    letterSpacing: 4,
-                    color: scheme.onSurface,
                   ),
-                  decoration:
-                      fieldDecoration(
-                        context,
-                        fill: scheme.surface,
-                        hint: 'ABC123',
-                        radius: 28,
-                        borderWidth: 4,
-                        borderColor: bad
-                            ? (dark ? scheme.error : scheme.onSurface)
-                            : null,
-                      ).copyWith(
-                        hintStyle: TextStyle(
-                          color: scheme.onSurfaceVariant.withValues(alpha: .35),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 18,
-                        ),
-                      ),
                 ),
               ),
               const SizedBox(height: 14),

@@ -88,18 +88,43 @@ class FlowMessage extends StatelessWidget {
   );
 }
 
+/// Marks a heading. Display type is already large, so it grows only a little with the system text
+/// size. Otherwise words break in the middle on small phones.
+class Heading extends StatelessWidget {
+  const Heading({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.1, child: child),
+  );
+}
+
 /// Text in the ground's own color. The theme a screen can see in its `build` is the one outside
 /// `GroundScaffold`, so this picks the style from inside it.
 class GroundText extends StatelessWidget {
-  const GroundText(this.text, this.style, {this.header = false, super.key});
+  const GroundText(
+    this.text,
+    this.style, {
+    this.header = false,
+    this.textAlign,
+    super.key,
+  });
 
   final String text;
   final TextStyle? Function(TextTheme) style;
   final bool header;
+  final TextAlign? textAlign;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    header: header,
-    child: Text(text, style: style(Theme.of(context).textTheme)),
-  );
+  Widget build(BuildContext context) {
+    final Widget child = Text(
+      text,
+      style: style(Theme.of(context).textTheme),
+      textAlign: textAlign,
+    );
+    return header ? Heading(child: child) : child;
+  }
 }

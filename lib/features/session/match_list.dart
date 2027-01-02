@@ -73,28 +73,29 @@ class _MatchRow extends StatelessWidget {
                     color: scheme.onSurface,
                   ),
                   const SizedBox(height: 6),
-                  Row(
-                    spacing: AppSpacing.sm,
-                    children: <Widget>[
-                      SmallButton(
-                        label: 'Directions',
-                        semanticLabel: 'Directions to ${place.name}',
-                        onPressed: () => openLink(place.directionsUri),
-                      ),
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: place.photos.isEmpty
-                              ? Text(
-                                  'No photo',
-                                  style: appTextTheme.bodySmall!.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
-                                )
-                              : PhotoCredit(photo: place.photos.first),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.sm,
+                      children: <Widget>[
+                        SmallButton(
+                          label: 'Directions',
+                          semanticLabel: 'Directions to ${place.name}',
+                          onPressed: () => openLink(place.directionsUri),
                         ),
-                      ),
-                    ],
+                        if (place.photos.isEmpty)
+                          Text(
+                            'No photo',
+                            style: appTextTheme.bodySmall!.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          )
+                        else
+                          PhotoCredit(photo: place.photos.first),
+                      ],
+                    ),
                   ),
                 ],
               ),

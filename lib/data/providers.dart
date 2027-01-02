@@ -31,10 +31,13 @@ final Provider<bool> offlineProvider = Provider<bool>(
   (Ref ref) => ref.watch(demoOptionsProvider).offline,
 );
 
-/// A missing session stays missing, so this never retries.
+/// Riverpod retries failures by default. A missing session stays missing, and place and photo calls
+/// will cost money, so people retry those themselves.
+Duration? _never(int count, Object error) => null;
+
 final sessionProvider = StreamProvider.autoDispose.family<Session, String>(
   (Ref ref, String id) => ref.watch(sessionRepositoryProvider).watch(id),
-  retry: (int count, Object error) => null,
+  retry: _never,
 );
 
 /// The deck's details by place ID. Fetched again only when the deck changes.
@@ -50,11 +53,12 @@ final cardsProvider = FutureProvider.autoDispose
           .watch(restaurantRepositoryProvider)
           .getCards(placeIds);
       return <String, Restaurant>{for (final Restaurant r in cards) r.id: r};
-    });
+    }, retry: _never);
 
 final photoUriProvider = FutureProvider.autoDispose.family<Uri, PlacePhoto>(
   (Ref ref, PlacePhoto photo) =>
       ref.watch(restaurantRepositoryProvider).photoUri(photo),
+  retry: _never,
 );
 
 /// A link that opens the join screen with the code filled in.

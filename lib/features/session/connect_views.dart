@@ -202,6 +202,7 @@ class _LobbyViewState extends State<LobbyView> {
             liveRegion: true,
             child: GroundText(
               'Waiting for them to join. Swiping starts by itself.',
+              textAlign: TextAlign.center,
               (TextTheme t) =>
                   t.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
             ),

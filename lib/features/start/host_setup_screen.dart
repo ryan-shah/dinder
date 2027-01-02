@@ -440,11 +440,14 @@ class _Choice extends StatelessWidget {
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
-                  child: Text(
-                    label,
-                    style: appTextTheme.labelSmall!.copyWith(
-                      fontSize: 16,
-                      color: selected ? scheme.onPrimary : scheme.onSurface,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      style: appTextTheme.labelSmall!.copyWith(
+                        fontSize: 16,
+                        color: selected ? scheme.onPrimary : scheme.onSurface,
+                      ),
                     ),
                   ),
                 ),

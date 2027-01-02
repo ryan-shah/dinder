@@ -8,6 +8,7 @@ import 'package:dinder/data/fake/fake_repositories.dart';
 import 'package:dinder/data/fake/fake_restaurants.dart';
 import 'package:dinder/data/providers.dart';
 import 'package:dinder/domain/repositories.dart';
+import 'package:dinder/domain/restaurant.dart';
 import 'package:dinder/domain/session.dart';
 import 'package:dinder/ui/routing/app_router.dart';
 import 'package:flutter/material.dart';
@@ -22,19 +23,39 @@ import 'package:flutter_test/flutter_test.dart';
 
 final String? _shots = Platform.environment['DINDER_SHOTS'];
 
-/// Always shows one session.
+/// Shows one session, then [next] if there is one.
 class _FixedSession implements SessionRepository {
-  const _FixedSession(this.session);
+  const _FixedSession(this.session, this.next);
 
   final Session session;
+  final Session? next;
 
   @override
-  Stream<Session> watch(String sessionId) => Stream<Session>.multi(
-    (MultiStreamController<Session> out) => out.add(session),
-  );
+  Stream<Session> watch(String sessionId) =>
+      Stream<Session>.multi((MultiStreamController<Session> out) async {
+        out.add(session);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        if (next != null) out.add(next!);
+      });
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
+class _NeverLoads implements RestaurantRepository {
+  const _NeverLoads();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      Completer<List<Restaurant>>().future;
+}
+
+class _FailsToLoad implements RestaurantRepository {
+  const _FailsToLoad();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      Future<List<Restaurant>>.error(Exception('offline'));
 }
 
 final List<String> _deck = <String>[
@@ -70,6 +91,8 @@ class _Case {
   const _Case(
     this.name, {
     this.session,
+    this.next,
+    this.places = const FakeRestaurantRepository(delay: Duration.zero),
     this.location,
     this.options = const DemoOptions(),
     this.act,
@@ -77,6 +100,8 @@ class _Case {
 
   final String name;
   final Session? session;
+  final Session? next;
+  final RestaurantRepository places;
   final String? location;
   final DemoOptions options;
   final _Act? act;
@@ -130,6 +155,24 @@ final List<_Case> _cases = <_Case>[
     ),
   ),
   _Case('Swipe', session: _session()),
+  _Case('Loading', session: _session(), places: const _NeverLoads()),
+  _Case('LoadFailed', session: _session(), places: const _FailsToLoad()),
+  _Case(
+    'Match',
+    session: _session(swiped: 2),
+    next: _session(swiped: 2, matches: <String>['p01', 'p02']),
+  ),
+  _Case(
+    'MatchLastAsGuest',
+    session: _session(swiped: 20, role: SessionRole.guest),
+    next: _session(
+      swiped: 20,
+      role: SessionRole.guest,
+      partner: const Partner(name: 'Maximiliana-Josephin'),
+      matches: <String>['p05'],
+      finished: true,
+    ),
+  ),
   _Case('NoPhoto', session: _session(swiped: 2)),
   _Case('PoorPhoto', session: _session(swiped: 3)),
   _Case('LongName', session: _session(swiped: 4)),
@@ -248,11 +291,9 @@ void main() {
             overrides: [
               if (c.session != null)
                 sessionRepositoryProvider.overrideWithValue(
-                  _FixedSession(c.session!),
+                  _FixedSession(c.session!, c.next),
                 ),
-              restaurantRepositoryProvider.overrideWithValue(
-                const FakeRestaurantRepository(delay: Duration.zero),
-              ),
+              restaurantRepositoryProvider.overrideWithValue(c.places),
             ],
           );
           container.read(demoOptionsProvider.notifier).set(c.options);
@@ -267,7 +308,7 @@ void main() {
           );
           await tester.pumpAndSettle();
           // Nothing moves while the cards load, so wait for them.
-          await tester.pump(const Duration(milliseconds: 10));
+          await tester.pump(const Duration(milliseconds: 30));
           await tester.pumpAndSettle();
           await c.act?.call(tester);
 
