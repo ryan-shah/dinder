@@ -23,8 +23,8 @@ class _Label {
 Color plateColor(DinderColors colors, SessionRole role) =>
     role == SessionRole.host ? colors.plateHost : colors.plateGuest;
 
-/// A plate illustration. Yellow is always the host and tomato the guest, and plates overlap only
-/// when two people are together.
+/// A plate illustration. Yellow is always the host and tomato the guest, with the host on the
+/// left. Plates overlap only when two people are together.
 class PlateScene extends StatelessWidget {
   const PlateScene._({
     required this.height,
@@ -128,54 +128,67 @@ class PlateScene extends StatelessWidget {
     );
   }
 
-  factory PlateScene.waiting(Session session) => PlateScene._(
-    height: 350,
-    description: 'Your plate is done, and the other is still going',
-    draw: (_Pen pen, DinderColors colors, _) {
-      const Offset you = Offset(104, 150);
-      const Offset them = Offset(290, 220);
-      pen
-        ..disc(you, 96, plateColor(colors, session.role))
-        ..ring(you, 74)
-        ..line(
-          Path()
-            ..moveTo(70, 148)
-            ..lineTo(92, 170)
-            ..lineTo(130, 118),
-          13,
-        )
-        ..disc(them, 96, plateColor(colors, _other(session.role)))
-        ..ring(them, 74);
-      for (final double x in <double>[266, 292, 318]) {
-        pen.disc(Offset(x, 206), 9, DetailColors.ink);
-      }
-    },
-    labels: <_Label>[
-      const _Label(Offset(102, 198), 'You', DetailColors.ink),
-      _Label(const Offset(290, 248), session.partnerName, DetailColors.ink),
-    ],
-  );
+  factory PlateScene.waiting(Session session) {
+    final bool hosting = session.role == SessionRole.host;
+    const Offset left = Offset(104, 150);
+    const Offset right = Offset(290, 220);
+    final Offset you = hosting ? left : right;
+    final Offset them = hosting ? right : left;
+    return PlateScene._(
+      height: 350,
+      description: 'Your plate is done, and the other is still going',
+      draw: (_Pen pen, DinderColors colors, _) {
+        pen
+          ..disc(left, 96, colors.plateHost)
+          ..ring(left, 74)
+          ..disc(right, 96, colors.plateGuest)
+          ..ring(right, 74)
+          ..line(
+            Path()
+              ..moveTo(you.dx - 34, you.dy - 2)
+              ..relativeLineTo(22, 22)
+              ..relativeLineTo(38, -52),
+            13,
+          );
+        for (final double x in <double>[-26, 0, 26]) {
+          pen.disc(them + Offset(x, -14), 9, DetailColors.ink);
+        }
+      },
+      labels: <_Label>[
+        _Label(you + const Offset(0, 48), 'You', DetailColors.ink),
+        _Label(
+          them + const Offset(0, 28),
+          session.partnerName,
+          DetailColors.ink,
+        ),
+      ],
+    );
+  }
 
-  factory PlateScene.partnerLeft(Session session) => PlateScene._(
-    height: 340,
-    description: 'Your plate beside an empty space where your partner was',
-    draw: (_Pen pen, DinderColors colors, _) {
-      const Offset you = Offset(112, 150);
-      pen
-        ..disc(you, 100, plateColor(colors, session.role))
-        ..ring(you, 74)
-        ..dashed(
-          Path()..addOval(
-            Rect.fromCircle(center: const Offset(292, 222), radius: 92),
-          ),
-          Colors.white,
-        );
-    },
-    labels: <_Label>[
-      const _Label(Offset(112, 150), 'You', DetailColors.ink),
-      _Label(const Offset(292, 222), session.partnerName, Colors.white),
-    ],
-  );
+  factory PlateScene.partnerLeft(Session session) {
+    final bool hosting = session.role == SessionRole.host;
+    const Offset left = Offset(112, 150);
+    const Offset right = Offset(284, 222);
+    final Offset you = hosting ? left : right;
+    final Offset them = hosting ? right : left;
+    return PlateScene._(
+      height: 340,
+      description: 'Your plate beside an empty space where your partner was',
+      draw: (_Pen pen, DinderColors colors, _) {
+        pen
+          ..disc(you, 96, plateColor(colors, session.role))
+          ..ring(you, 72)
+          ..dashed(
+            Path()..addOval(Rect.fromCircle(center: them, radius: 88)),
+            Colors.white,
+          );
+      },
+      labels: <_Label>[
+        _Label(you, 'You', DetailColors.ink),
+        _Label(them, session.partnerName, Colors.white),
+      ],
+    );
+  }
 
   factory PlateScene.noPlaces() => PlateScene._(
     height: 340,
@@ -260,9 +273,6 @@ class PlateScene extends StatelessWidget {
   final String? description;
   final _Draw _draw;
   final List<_Label> _labels;
-
-  static SessionRole _other(SessionRole role) =>
-      role == SessionRole.host ? SessionRole.guest : SessionRole.host;
 
   static (String host, String guest) _names(Session s) =>
       s.role == SessionRole.host

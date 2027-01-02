@@ -244,6 +244,10 @@ final List<_Case> _cases = <_Case>[
   ),
   _Case('Waiting', session: _session(swiped: 20, finished: true)),
   _Case(
+    'WaitingAsGuest',
+    session: _session(role: SessionRole.guest, swiped: 20, finished: true),
+  ),
+  _Case(
     'NoMatches',
     session: _session(swiped: 20, partner: _done, finished: true),
   ),
@@ -256,6 +260,10 @@ final List<_Case> _cases = <_Case>[
     ),
   ),
   _Case('PartnerLeftNone', session: _session(swiped: 7, partner: _gone)),
+  _Case(
+    'PartnerLeftNoneAsGuest',
+    session: _session(role: SessionRole.guest, swiped: 7, partner: _gone),
+  ),
   _Case(
     'WideMatches',
     session: _session(swiped: 7, matches: <String>['p01', 'p03']),
