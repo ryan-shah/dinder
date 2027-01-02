@@ -25,7 +25,7 @@ of a 2020 prototype.
 | 1 | UI design: direction, screens, tokens | Done |
 | 2 | Flutter scaffold, CI, Places data check | Done |
 | 3 | Swipe flow on fake data | Done |
-| 4 | Live backend (Firebase) | Next |
+| 4 | Live backend (Firebase) | In progress |
 | 5 | Polish and friends release | Planned |
 | 6 | Store release and extras | Later |
 

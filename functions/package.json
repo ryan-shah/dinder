@@ -9,7 +9,8 @@
   "scripts": {
     "build": "tsc",
     "pretest": "tsc --noEmit",
-    "test": "firebase emulators:exec --project demo-dinder --only firestore \"node tool/run_tests.mjs\""
+    "test": "firebase emulators:exec --project demo-dinder --only firestore \"node tool/run_tests.mjs\"",
+    "play": "firebase emulators:exec --project demo-dinder --only auth,firestore,functions \"node tool/fake_places.mjs\""
   },
   "dependencies": {
     "firebase-admin": "^14.7.0",

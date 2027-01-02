@@ -16,8 +16,8 @@ const usesPlaces = { secrets: [placesKey] };
 const places = () =>
   new Places(
     placesKey.value(),
-    // Lets local runs use a stand-in for Google. Ignored once deployed.
-    process.env.FUNCTIONS_EMULATOR === 'true' ? process.env.PLACES_BASE_URL : undefined,
+    // Local runs use tool/fake_places.mjs, so they never reach Google.
+    process.env.FUNCTIONS_EMULATOR === 'true' ? 'http://127.0.0.1:8099' : undefined,
   );
 
 function signedIn<T>(run: (uid: string, data: unknown) => Promise<T>) {
